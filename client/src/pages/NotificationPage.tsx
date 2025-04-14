@@ -1,20 +1,30 @@
-// /src/components/Home/HomePage.tsx
-import React from "react";
-import { Link } from "react-router-dom";
+// /components/NotificationPage.tsx
+import React, { useEffect } from 'react';
+import { useAppDispatch, useAppSelector } from '../hooks';
+import { fetchNotifications } from '../redux/notificationThunks';
 
 const NotificationPage: React.FC = () => {
+  const dispatch = useAppDispatch();
+  const { list, loading, error } = useAppSelector(state => state.notifications);
+
+  useEffect(() => {
+    dispatch(fetchNotifications());
+  }, [dispatch]);
+  console.log(list)
 
   return (
-    <div className="home-page">
-      <h1>Welcome to the Content Ownership Platform</h1>
-      <div>
-        <button>
-          ghhgv
-        </button>
-        <button>
-          hg
-        </button>
-      </div>
+    <div>
+      <h2>Notifications</h2>
+      {loading && <p>Loading...</p>}
+      {error && <p style={{ color: 'red' }}>{error}</p>}
+      <ul>
+        {list.map(notif => (
+          <li key={notif._id}>
+            <strong>{notif.fromUser.name}</strong> {notif.message}
+            <small> ({new Date(notif.createdAt).toLocaleString()})</small>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 };

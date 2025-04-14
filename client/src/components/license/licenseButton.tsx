@@ -25,7 +25,7 @@ const LicenseButton: React.FC<LicenseButtonProps> = ({ contentId, licenses }) =>
 
   const license = useMemo(() => {
     if(licenses){
-      return licenses.find((lic) => lic?.contentId?._id === contentId);
+      return licenses.find((lic) => lic?.contentId && lic.contentId._id === contentId);
     }
     
   }, [licenses, contentId]);

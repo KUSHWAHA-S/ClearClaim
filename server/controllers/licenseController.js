@@ -33,7 +33,7 @@ const requestLicense = async (req, res) => {
     }
 
     // Check if the user is the content owner
-    if (content.userId === userId) {
+    if (content.userId.toString() === userId) {
       return res
         .status(400)
         .json({
@@ -61,13 +61,25 @@ const requestLicense = async (req, res) => {
 
     await newLicense.save();
 
-    await Notification.create({
-      fromUser: req.user.id,
-      toUser: content.ownerId,
+    const fromUser = await User.findById(userId);
+    console.log("Creating notification with:", {
+      fromUser: req.user.userId,
+      toUser: content.userId.toString(),
       contentId: content._id,
       type: "LICENSE_REQUESTED",
-      message: `${req.user.name} has requested a license for "${content.title}".`
+      message: `${fromUser.name} has requested a license for "${content.title}".`
     });
+    try {
+      await Notification.create({
+        fromUser: req.user.userId,
+        toUser: content.userId.toString(),
+        contentId: content._id,
+        type: "LICENSE_REQUESTED",
+        message: `${fromUser.name} has requested a license for "${content.title}".`
+      });
+    } catch (notifErr) {
+      console.error("Failed to create notification:", notifErr);
+    }
 
     res.status(200).json({ message: "License granted successfully", content });
   } catch (error) {

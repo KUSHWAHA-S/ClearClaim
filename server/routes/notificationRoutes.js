@@ -1,11 +1,12 @@
 const express = require('express');
-const { markNotificationAsRead } = require('../controllers/notificationController');
+const { getNotifications, markAsRead } = require('../controllers/notificationController');
 const protect = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
 // Route to request a license for content
-router.post('/mark-notification',protect,  markNotificationAsRead);  // Protect the route with JWT authentication middleware
+router.get('/', protect, getNotifications);        // Fetch user notifications
+router.post('/read/:id', protect, markAsRead);     // Mark single notification as read
 
 
 module.exports = router;
